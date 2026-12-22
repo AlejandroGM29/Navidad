@@ -1,0 +1,115 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Una noche de diciembre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#170f19;color:#fff2d1;font:16px Georgia,serif;overflow:hidden}canvas{display:block;touch-action:none}button{cursor:pointer;font:inherit;color:inherit;background:#211119bf;border:1px solid #edc98777;border-radius:32px;padding:12px 17px;min-height:46px;backdrop-filter:blur(10px)}button:active{scale:.95}
+header,footer{position:fixed;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px;pointer-events:none}button{pointer-events:auto}
+header{top:0;padding-top:max(18px,env(safe-area-inset-top));background:linear-gradient(#130a16ad,transparent)}footer{bottom:0;padding-bottom:max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#120b16cc);flex-direction:column;gap:12px;text-align:center}
+#heading{text-align:center;text-shadow:0 1px 5px black;font-style:italic;font-size:clamp(18px,5vw,30px);margin:0 8px}small{display:block;font:10px system-ui;letter-spacing:3px;text-transform:uppercase;margin:8px;color:#ffdb94}
+svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#hint{text-shadow:0 1px 5px black}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}nav button{font-size:14px}
+dialog{background:none;border:0;color:inherit;padding:0;width:min(90%,440px);overflow:visible;text-align:center}dialog::backdrop{background:#12091590;backdrop-filter:blur(4px)}
+#packet{position:relative;width:96%;aspect-ratio:1.65;background:#922135;border:3px double #f6cf88;border-radius:6px;box-shadow:0 20px 70px #150711;transition:.7s;transform-style:preserve-3d}
+#packet:before{content:'';position:absolute;inset:0;background:#bd3943;clip-path:polygon(0 0,100% 0,50% 65%);transform-origin:top;transition:.55s}
+#packet.open:before{transform:rotateX(175deg)}#packet.open{translate:0 20%;opacity:.2}
+#seal{display:inline-block;border-radius:50%;padding:13px;background:#861826;position:relative;border:3px double #ffc471;font-size:22px}
+article{color:#522a21;padding:32px 26px;max-height:70dvh;overflow:auto;text-align:left;border:6px double #96653e70;background:var(--paper);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .7s both}h2,em{font-weight:normal;font-style:italic;font-size:24px}em{display:block;text-align:right}#close{margin:18px auto}
+@keyframes rise{from{transform:translateY(30%) rotate(-6deg);opacity:0}}
+[hidden]{display:none!important}
+body:after{content:'';pointer-events:none;position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 46%,#19081360 100%);z-index:0}
+header,footer,#guide{z-index:2}
+#packet{background:linear-gradient(155deg,#610d23,#ae2843 50%,#7b0d26);box-shadow:0 25px 45px #150711;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;backdrop-filter:none}
+#packet:before{background:linear-gradient(#c13d49,#8a1228)}
+#packet:after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,50% 63%,100% 0,100% 1%,50% 64%,0 1%);background:#d59b5d}
+#packet.open:after{opacity:0}
+#seal{display:inline-grid;place-items:center;z-index:2;width:80px;height:80px;font-size:28px;border:0;color:#ffc38a;background:radial-gradient(circle,#ae2634 42%,#720a21 44%,#ce4644 50%,#7a0d1a 60%,transparent 61%),conic-gradient(#ffe498 var(--turn,0turn),#41101d 0);box-shadow:0 6px 16px #3a071999;transition:scale .3s}
+#packet.open #seal{scale:0}
+#holdhint{margin-top:26px;font-style:italic}
+#reader{perspective:1200px}
+article{position:relative;border:1px solid #cd995f;box-shadow:0 4px 0 -1px #debf89,0 8px 0 -2px #efd59e,0 23px 48px #17071570;min-height:min(470px,58dvh);max-height:67dvh;border-radius:4px 10px 10px 4px;line-height:1.72;font-size:18px;touch-action:pan-y;transform-origin:left center;background:linear-gradient(90deg,#7d49201f,transparent 7%),var(--paper);padding:26px 30px}
+article:before{content:'✦   ❄   ✦';display:block;color:#92552b;text-align:center;font-size:16px;letter-spacing:5px}
+#pages{display:flex;align-items:center;justify-content:space-evenly;margin-top:22px}
+#pages button{font-size:21px;line-height:1}
+button:disabled{opacity:.35;cursor:default}
+
+dialog{max-height:95dvh;overflow:auto;padding:6px 6px 0;scrollbar-width:none}
+dialog:has(#packet:not([hidden])){overflow:visible}
+#close{margin:12px auto}
+@media(max-height:520px){article{min-height:0;max-height:51dvh}#packet{width:48vh}}
+article{outline:1px solid #ad713a70;outline-offset:-10px;padding-bottom:44px}
+article p{line-height:1.85}
+article:after{content:'❦';position:absolute;left:0;right:0;text-align:center;bottom:16px;color:#9c613b;font-size:19px}
+article:has(p:not(:empty)){height:auto}
+article h2:empty,article em:empty{display:none}
+article{display:flex;flex-direction:column}
+article:after{position:static;margin-top:auto}
+#packet:focus{outline:none}
+#packet:focus-visible{outline:2px solid #ffc779}
+#packet.open:after{display:none}
+
+
+@media(max-width:360px){nav button{font-size:13px;padding:10px 11px}}
+
+#guide{position:fixed;inset:0;pointer-events:none;text-align:center;user-select:none;-webkit-user-select:none;color:#fff2d6}
+#guide #leave{position:absolute;right:clamp(12px,4vw,30px);top:max(12px,env(safe-area-inset-top));width:46px;padding:0;background:#0f20245e;font:26px Georgia;border-color:#fff0c958;z-index:1}
+#dedication,#guide aside{position:absolute;width:100%;transform:translateY(-50%);text-shadow:0 2px 14px #03171c}
+#dedication{top:17%;padding:0 12vw}
+#dedication small{font:500 clamp(9px,1.5dvh,12px) system-ui;letter-spacing:.3em;color:#ecc580;margin:0 0 8px}
+#guide h2{margin:0;font:italic clamp(24px,min(9vw,5dvh),48px) Georgia;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#guide aside{top:84%}
+#guide p{font-size:clamp(17px,2.7dvh,23px);margin:0 4vw 12px}
+#steps{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffe4a8}
+#steps i{height:2px;width:54px;background:linear-gradient(90deg,#ffd891 var(--fill,0%),#ffffff30 0)}
+#tip{position:absolute;width:44px;height:68px;filter:drop-shadow(0 2px 4px #250800bb);transform:translate(-50%,-22px)}
+#tip svg{width:100%;height:100%;animation:gesture 1.75s ease-in-out infinite;stroke-width:2;color:#fff9dd}
+#tip.up svg{rotate:180deg;transform-origin:22px 22px}
+@keyframes gesture{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(6px)}}
+@media(max-height:520px){#dedication{top:12%}#dedication small{display:none}#guide aside{top:89%}#guide p{margin-bottom:2px}}
+/* El sobre pasa del interior de la caja al primer plano. */
+#guide.reading>*{visibility:hidden}
+#modal.fromGift::backdrop{background:rgba(1,18,21,.37);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:soften .95s both}
+@keyframes soften{from{background:transparent;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+#modal.fromGift{overflow:visible}
+#modal.fromGift #holdhint,#modal.fromGift #close{animation:appear .34s .72s both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+#packet{transition:none;transform-style:flat;padding:0;scale:1;transform-origin:0 0;perspective:1000px;background:linear-gradient(#590c22,#861832);width:min(96%,55dvh);aspect-ratio:1.5}
+#packet.open{opacity:1;translate:none;pointer-events:none}
+#packet:before{z-index:2;clip-path:polygon(0 0,100% 0,50% 60%);transition:transform .62s cubic-bezier(.45,.05,.23,1);background:linear-gradient(#c33c4c,#93142c)}
+#packet.open:before{transform:rotateX(179deg)}
+#packet:after{z-index:3;clip-path:polygon(0 0,50% 60%,100% 0,100% 1%,50% 61%,0 1%)}
+#seal{z-index:4;top:8%;width:clamp(44px,10dvh,76px);height:auto;aspect-ratio:1;padding:0}
+#pocket{position:absolute;inset:0;background:linear-gradient(32deg,#9f1933,#bd3144 50%,#96112e);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%)}
+#pocket:before{content:'';position:absolute;inset:0;background:linear-gradient(#b82440,#8d112e);clip-path:polygon(0 100%,50% 39%,100% 100%)}
+#modal.extracting{overflow:visible}
+#modal.extracting #reader{perspective:none;pointer-events:none}
+#modal.extracting article{animation:none;transform-origin:0 0;pointer-events:none;will-change:transform,clip-path}
+#modal.extracting #pages,#modal.extracting #close{opacity:0;pointer-events:none}
+#modal.landed article{animation:none}
+#modal.landed #pages{animation:appear .35s both}
+@media(max-height:520px){#packet{width:min(96%,61dvh)}#holdhint{margin-top:12px}}
+
+#modal.extracting #close{visibility:hidden;animation:none}
+#modal.landed #close{animation:appear .35s both}
+#modal.extracting #packet{max-width:none}
+
+#bag{display:grid;place-items:center;flex:none;border-radius:50%;width:54px;height:54px;padding:0;background:radial-gradient(circle at 32% 15%,#fff4d44a,transparent 56%),#36162191;border:1px solid #f8d59cb0;box-shadow:inset 0 1px 4px #fff5d133,0 4px 14px #1c070955}
+#bag.saved{border-color:#ffe1a7;box-shadow:0 0 15px #ffbe6059,inset 0 1px 6px #fff2ce35}
+#mini{width:33px;height:22px;rotate:-9deg;border-radius:2px;box-shadow:0 2px 5px #35051199;pointer-events:none}
+#packet{border:0;perspective:1000px}
+#face{position:absolute;z-index:5;inset:0;width:100%;height:100%;border-radius:5px;pointer-events:none;transition:opacity .14s}
+#packet.open #face{opacity:0}
+#seal{position:absolute;left:50%;top:58.06%;transform:translate(-50%,-50%);width:23%;background:conic-gradient(#ffe498 var(--turn,0turn),transparent 0);color:transparent;box-shadow:none;z-index:6;mask:radial-gradient(circle,transparent 65%,#000 66%);-webkit-mask:radial-gradient(circle,transparent 65%,#000 66%)}
+#packet.open{outline:2px solid #efbf7b;outline-offset:-1px}
+</style>
+<canvas id="room"></canvas>
+<header><button id="sound" aria-label="Música">♫</button><div id="heading"></div><button id="bag" aria-label="Ir al regalo"><canvas id="mini" aria-hidden="true" width="144" height="96"></canvas></button></header>
+<footer><div id="hint">Encendiendo la chimenea…</div><nav></nav></footer>
+<section id="guide" hidden>
+<button id="leave" aria-label="Volver a la sala">×</button>
+<div id="dedication"><small>✦　 UN REGALO 　✦</small><h2></h2></div>
+<div id="tip"><svg viewBox="0 0 44 68"><circle cx="22" cy="22" r="16"/><circle cx="22" cy="22" r="4" fill="currentColor"/><path d="M22 42V65m-7-8 7 8 7-8"/></svg></div>
+<aside aria-live="polite"><p></p><div id="steps"><i></i> ✧ <i></i></div></aside>
+</section>
+<dialog id="modal"><button id="packet" hidden><span id="pocket"></span><span id="seal">♥</span></button><div id="holdhint" hidden>Mantén pulsado el sello para abrir</div><div id="reader" hidden><article><h2></h2><p></p><em></em></article><div id="pages"><button aria-label="Anterior">‹</button><span></span><button aria-label="Siguiente">›</button></div></div><button id="close">Cerrar</button></dialog>
+<script src="three.min.js"></script><script src="sala.js"></script></html>
+
+

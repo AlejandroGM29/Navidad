@@ -1,0 +1,42 @@
+UNA NOCHE DE DICIEMBRE
+
+Edita contenido.json con un editor de texto y guarda en UTF-8.
+nombre aparece sobre el regalo. Cada bloque de paginas es una hoja. Cada texto dentro del bloque es un párrafo.
+Ejemplo para dos páginas
+
+"paginas": [
+  ["Primer párrafo.", "Segundo párrafo de la primera hoja."],
+  ["Este texto aparece en la segunda hoja."]
+],
+
+El saludo aparece en la primera página y la firma en la última.
+Si una hoja tiene mucho texto, se puede desplazar hacia arriba.
+Para pasar de hoja desliza hacia un lado o usa las flechas.
+
+En la sala toca el sillón y arrastra para mirar alrededor.
+En el pino toca la caja central con la etiqueta. Jala la punta dorada marcada hacia abajo y desliza la tapa hacia arriba.
+Puedes soltarlo y seguir jalando. Mantén el dedo en el sello 1,2 segundos.
+Tocar el regalo bajo el pino siempre inicia la apertura completa. La burbuja del sobre te lleva al regalo antes de recoger la carta. Después abre la carta con un toque.
+Con teclado usa la flecha abajo para jalar y la flecha arriba para levantar la tapa. Mantén espacio sobre el sello
+y usa las flechas laterales para leer.
+Pon los MP3 en musica y escribe, por ejemplo, en canciones
+[
+  {"titulo":"Nuestra canción","archivo":"musica/primera.mp3"},
+  {"titulo":"Otra canción","archivo":"musica/segunda.mp3"}
+]
+Deja al menos una canción. Un archivo vacío activa una melodía de muestra.
+La primera pulsación en la radio inicia la música. Cada nueva pulsación cambia de pista.
+El botón superior izquierdo pausa y reanuda.
+
+Para probar el proyecto editable, abre una terminal dentro de navidad y ejecuta
+python -m http.server 8000 --bind 127.0.0.1
+Visita http://127.0.0.1:8000
+Para compartirlo sube el contenido de navidad a un alojamiento web estático HTTPS.
+La demo de doble clic es una copia independiente. Los cambios se ven en el proyecto servido.
+Cualquier persona con acceso al sitio puede leer el JSON, incluso antes de abrir el regalo.
+El inventario se guarda en el navegador de ese dispositivo y depende del nombre.
+Se necesita WebGL. Three.js se distribuye bajo la licencia incluida.
+
+
+
+

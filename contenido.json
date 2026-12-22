@@ -1,0 +1,21 @@
+{
+  "titulo": "Una noche de diciembre",
+  "nombre": "Para ti",
+  "saludo": "Hola",
+  "firma": "Alejandro",
+  "canciones": [
+    {
+      "titulo": "Copos de luz",
+      "archivo": ""
+    },
+    {
+      "titulo": "A medianoche",
+      "archivo": ""
+    }
+  ],
+  "paginas": [
+    [
+      "Puto el que lo lea."
+    ]
+  ]
+}
