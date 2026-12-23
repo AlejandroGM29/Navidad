@@ -185,6 +185,44 @@ body:after{display:none}
 #externalYT{color:#ffe3ac;margin-right:15px}
 #heading{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
 @media(max-width:420px){nav button{padding-inline:8px;font-size:13px}}
+#tvLevels{display:flex;align-items:center;border:1px solid #edc98780;background:#211119ed;border-radius:28px;pointer-events:auto}
+#experience #tvLevels button{padding:0;min-width:44px;min-height:42px;background:none;border:0;backdrop-filter:none;font-size:22px}
+#experience #tvLevels #tvVolume{min-width:63px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+#tvVolume svg{width:18px;height:18px}
+#tvLevels #tvVolume[aria-pressed=true]{color:#ecad94}
+#experience nav:has(#tvLevels){align-items:center}
+@media(max-width:420px){
+ #experience nav:has(#tvLevels){flex-wrap:wrap;width:100%;max-width:295px;gap:5px}
+ #tvLevels{order:-1;flex-basis:70%;justify-content:space-between}
+ #experience nav:has(#tvLevels)>button{min-width:80px}
+}
+
+@media(max-width:420px){
+ #experience nav:has(#tvLevels){display:grid;grid-template-columns:repeat(3,1fr);max-width:285px}
+ #tvLevels{grid-column:1/-1;min-width:190px;justify-self:center}
+}
+:root{--ivory:#fff9e9;--rosa:#e8b7c0;--chocolate:#40252a;--esmeralda:#095746}
+body{color:var(--ivory)}
+#experience nav button,#experience #tvLevels,#ambience,#sound,#bag,#pages button,#close{background-color:#321d20eb;border-color:#e6b1b58c;color:var(--ivory)}
+#experience nav button:active,#experience nav button:focus-visible,#pages button:active{background:var(--esmeralda);border-color:var(--rosa)}
+#experience #heading{color:#ffe2e3}
+#experience #bag{background-color:#551321;border-color:#efb58f}
+#experience #bag.saved{background-color:#74172b;border-color:#ffe1a7}
+#experience #hint.tableNote,#experience #hint.tableGuide{display:block}
+#experience #hint.tableNote{max-width:min(92vw,540px);background:linear-gradient(105deg,#291317ef,#48232ce8);border:1px solid #e8b7c078;border-radius:16px;padding:9px 16px;color:#fff9e9;font-size:clamp(14px,2.2vw,18px);font-style:italic;line-height:1.32;text-wrap:balance;overflow-wrap:anywhere;max-height:26dvh;overflow:auto;pointer-events:auto}
+@media(orientation:landscape) and (max-height:450px){#experience #hint.tableNote{font-size:14px;padding:5px 12px;max-width:88vw}}
+
+#reader article{color:var(--chocolate);border-color:#c48d96;outline-color:#bc838c88}
+#reader article h2,#reader article em,#reader article:before,#reader article:after{color:var(--esmeralda)}
+#packet{background:linear-gradient(#663644,#bd7987)}
+#packet:before{background:linear-gradient(#ecbdc5,#b36c80)}
+#packet.open{outline-color:#fff1db}
+#packet #pocket{background:linear-gradient(#d69ba7,#b26c7c)}
+#packet.open #seal{opacity:0}
+#experience nav button[aria-label="Mesa"]{background:var(--esmeralda)}
+#packet #pocket:before{background:linear-gradient(#dca0aa,#b06c80)}
+@media(max-width:579px){#experience .tableShortcut{display:none}}
+#experience #hint:empty{display:none}
 </style>
 <main id="experience"><canvas id="room"></canvas>
 <header><button id="sound" aria-label="Abrir radio">♫</button><div id="heading"></div><button id="bag" aria-label="Ir al regalo"><canvas id="mini" aria-hidden="true" width="144" height="96"></canvas></button></header>
@@ -195,7 +233,7 @@ body:after{display:none}
 <div><button id="previous" aria-label="Canción anterior"><svg viewBox="0 0 24 24"><path d="M4 4H7V20H4Z M20 4L8 12L20 20Z"/></svg></button>
 <button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path/></svg></button>
 <button id="next" aria-label="Canción siguiente"><svg viewBox="0 0 24 24"><path d="M17 4H20V20H17Z M4 4L16 12L4 20Z"/></svg></button></div></section>
-<footer><div id="hint">Encendiendo la chimenea…</div><nav></nav></footer>
+<footer><div id="hint" aria-live="polite">Encendiendo la chimenea…</div><nav></nav></footer>
 <section id="guide" hidden>
 <button id="leave" aria-label="Volver a la sala">×</button>
 <div id="dedication"><small>✦　 UN REGALO 　✦</small><h2></h2></div>
@@ -204,6 +242,6 @@ body:after{display:none}
 </section>
 </main>
 <dialog id="modal"><button id="packet" hidden><span id="pocket"></span><span id="seal">♥</span></button><div id="holdhint" hidden>Mantén pulsado el sello para abrir</div><div id="reader" hidden><article><h2></h2><p></p><em></em></article><div id="pages"><button aria-label="Anterior">‹</button><span></span><button aria-label="Siguiente">›</button></div></div><button id="close">Cerrar</button></dialog>
-<dialog id="ytDialog" aria-label="Video de YouTube"><iframe id="ytFrame" title="YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="ytHelp"></p><a id="externalYT" target="_blank" rel="noopener">Abrir en YouTube ↗</a><button id="closeYT">Volver a la sala</button></dialog><script src="three.min.js"></script><script src="sala.js?v=case-01"></script></html>
+<dialog id="ytDialog" aria-label="Video de YouTube"><iframe id="ytFrame" title="YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="ytHelp"></p><a id="externalYT" target="_blank" rel="noopener">Abrir en YouTube ↗</a><button id="closeYT">Volver a la sala</button></dialog><script src="three.min.js"></script><script src="sala.js?v=seal-02"></script></html>
 
 

@@ -44,9 +44,9 @@ https://freesound.org/people/RyanKingArt/sounds/717579/
 TELEVISIÓN Y DVD
 Toca la TV y luego DVD, el reproductor o la pantalla azul. Si tienes varias películas, usa las flechas. Desliza la tapa hacia la izquierda y arrastra el disco hacia arriba. La bandeja lo recibe automáticamente. También puedes usar los botones Abrir caja y Sacar disco.
 
-El disco de prueba usa video/test.mp4. Noche.html incluye una copia del video. Los cambios en contenido.json se aplican al proyecto servido. Si configuras un enlace de YouTube, se usa su reproductor oficial. Para probarlo dentro de la página, usa un servidor local o HTTPS y conexión a internet. El reproductor oficial se cierra al volver a la sala. Si el navegador bloquea el inicio automático, toca reproducir. Los enlaces de YouTube en la demo de doble clic se abren en otra pestaña.
+El disco de prueba usa video/test-480p.mp4. Esta copia a 30 fps aligera la reproducción. Para usar el original, cambia la ruta a video/test.mp4 en contenido.json. Noche.html incluye la copia optimizada. Los cambios en contenido.json se aplican al proyecto servido. Si configuras un enlace de YouTube, se usa su reproductor oficial. Para probarlo dentro de la página, usa un servidor local o HTTPS y conexión a internet. El reproductor oficial se cierra al volver a la sala. Si el navegador bloquea el inicio automático, toca reproducir. Los enlaces de YouTube en la demo de doble clic se abren en otra pestaña.
 
-Los MP4 se ven directamente sobre la tele y siguen avanzando al recorrer la sala. Toca la pantalla para pausar o reanudar. La perilla superior controla la energía y la inferior el sonido. DVD y luego Expulsar devuelve la pantalla azul. Al cambiar de aplicación el video se pausa.
+Los MP4 se ven directamente sobre la tele y siguen avanzando al recorrer la sala. Toca la pantalla para pausar o reanudar. La perilla superior controla la energía. Usa − y + para ajustar el volumen de la TV en pasos del 10 %. La perilla inferior o el porcentaje silencian y restauran el sonido. DVD y luego Expulsar devuelve la pantalla azul. Al cambiar de aplicación el video se pausa.
 
 Para añadir películas guarda los archivos en la carpeta video. Usa JPG o PNG verticales y MP4 (H.264 y AAC). En contenido.json, reemplaza la lista dvds. Puedes usar archivos o enlaces de YouTube.
 
@@ -54,7 +54,7 @@ Para añadir películas guarda los archivos en la carpeta video. Usa JPG o PNG v
   {
     "titulo": "Lo que soy",
     "caratula": "",
-    "video": "video/test.mp4"
+    "video": "video/test-480p.mp4"
   },
   {
     "titulo": "Nuestros recuerdos",
@@ -66,3 +66,7 @@ Para añadir películas guarda los archivos en la carpeta video. Usa JPG o PNG v
 Con caratula vacía se genera una portada navideña. Las rutas son relativas al index.html. Sube los archivos al sitio respetando las mayúsculas. Para quitar el DVD de prueba sin añadir otros, usa "dvds": [].
 
 
+
+
+DETALLES DE LA MESA
+Toca la mesa para acercarte. Después toca las flores, el vino, las copas o la tabla para verlos de cerca. Cambia los mensajes en contenido.json, en el apartado mesa (flores, vino y tabla). En la TV se oculta la mesa hasta que te alejas.

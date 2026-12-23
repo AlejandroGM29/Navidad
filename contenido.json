@@ -22,7 +22,12 @@
     {
       "titulo": "Lo que soy",
       "caratula": "",
-      "video": "video/test.mp4"
+      "video": "video/test-480p.mp4"
     }
-  ]
+  ],
+  "mesa": {
+    "flores": "",
+    "vino": "",
+    "tabla": ""
+  }
 }
