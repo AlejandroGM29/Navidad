@@ -25,8 +25,8 @@ Pon los MP3 en musica y escribe, por ejemplo, en canciones
   {"titulo":"Otra canción","archivo":"musica/segunda.mp3"}
 ]
 Deja al menos una canción. Un archivo vacío activa una melodía de muestra.
-En horizontal, toca la radio de la repisa o la nota musical de la esquina superior izquierda. Usa los botones anterior, reproducir o pausar y siguiente.
-El altavoz de la derecha controla los efectos de la chimenea, los pasos y el papel. Empiezan tras el primer gesto. Las melodías de muestra usan Web Audio. Para elegir las canciones de la radio, configura los MP3 en el JSON.
+En horizontal, toca la radio de la repisa o la nota musical de la esquina superior izquierda. Pulsa las tres teclas frontales para pasar a la anterior, reproducir o pausar, y pasar a la siguiente. Las perillas de los extremos bajan y suben el volumen de la música.
+El altavoz de la derecha controla los efectos de la chimenea y el papel. Empiezan tras el primer gesto. Las melodías de muestra usan Web Audio. Para elegir las canciones de la radio, configura los MP3 en el JSON.
 
 Para probar el proyecto editable, abre una terminal dentro de navidad y ejecuta
 python -m http.server 8000 --bind 127.0.0.1
@@ -37,7 +37,32 @@ Cualquier persona con acceso al sitio puede leer el JSON, incluso antes de abrir
 El inventario se guarda en el navegador de ese dispositivo y depende del nombre.
 Se necesita WebGL. Three.js se distribuye bajo la licencia incluida.
 
+Audio de chimenea adaptado de Fireplace Fire Crackling, de RyanKingArt (CC0).
+https://freesound.org/people/RyanKingArt/sounds/717579/
 
 
+TELEVISIÓN Y DVD
+Toca la TV y luego DVD, el reproductor o la pantalla azul. Si tienes varias películas, usa las flechas. Desliza la tapa hacia la izquierda y arrastra el disco hacia arriba. La bandeja lo recibe automáticamente. También puedes usar los botones Abrir caja y Sacar disco.
+
+El disco de prueba usa video/test.mp4. Noche.html incluye una copia del video. Los cambios en contenido.json se aplican al proyecto servido. Si configuras un enlace de YouTube, se usa su reproductor oficial. Para probarlo dentro de la página, usa un servidor local o HTTPS y conexión a internet. El reproductor oficial se cierra al volver a la sala. Si el navegador bloquea el inicio automático, toca reproducir. Los enlaces de YouTube en la demo de doble clic se abren en otra pestaña.
+
+Los MP4 se ven directamente sobre la tele y siguen avanzando al recorrer la sala. Toca la pantalla para pausar o reanudar. La perilla superior controla la energía y la inferior el sonido. DVD y luego Expulsar devuelve la pantalla azul. Al cambiar de aplicación el video se pausa.
+
+Para añadir películas guarda los archivos en la carpeta video. Usa JPG o PNG verticales y MP4 (H.264 y AAC). En contenido.json, reemplaza la lista dvds. Puedes usar archivos o enlaces de YouTube.
+
+"dvds": [
+  {
+    "titulo": "Lo que soy",
+    "caratula": "",
+    "video": "video/test.mp4"
+  },
+  {
+    "titulo": "Nuestros recuerdos",
+    "caratula": "video/recuerdos.jpg",
+    "video": "video/recuerdos.mp4"
+  }
+]
+
+Con caratula vacía se genera una portada navideña. Las rutas son relativas al index.html. Sube los archivos al sitio respetando las mayúsculas. Para quitar el DVD de prueba sin añadir otros, usa "dvds": [].
 
 

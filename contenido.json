@@ -17,5 +17,12 @@
     [
       "Puto el que lo lea."
     ]
+  ],
+  "dvds": [
+    {
+      "titulo": "Lo que soy",
+      "caratula": "",
+      "video": "video/test.mp4"
+    }
   ]
 }

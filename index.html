@@ -147,8 +147,46 @@ body:has(#deck:not([hidden])) #hint{font-size:14px}
 body:has(#deck:not([hidden])) footer{gap:3px}
 @media(orientation:landscape){body:has(#deck:not([hidden])) footer{width:auto;left:max(16px,env(safe-area-inset-left));padding:0;bottom:max(14px,env(safe-area-inset-bottom));background:none}
 body:has(#deck:not([hidden])) #hint{display:none}}
+
+/* Una sola área para la cámara y las zonas táctiles, también en WebViews. */
+html{overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#experience{position:fixed;left:var(--screen-x,0px);top:var(--screen-y,0px);width:var(--screen-w,100%);height:var(--screen-h,100%);overflow:hidden;isolation:isolate}
+@supports(height:100dvh){
+ #experience{width:min(var(--screen-w,100vw),100dvw,100%);height:min(var(--screen-h,100vh),100dvh,100%)}
+}
+#room{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#experience header,#experience footer,#experience #guide,#experience #ambience,#experience #deck{position:absolute}
+body:after{display:none}
+#experience:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 46%,#19081360 100%);pointer-events:none;z-index:1}
+#experience button{touch-action:manipulation}
+#modal{position:fixed;inset:var(--screen-y,0px) auto auto var(--screen-x,0px);margin:auto;right:calc(100% - var(--screen-w,100%) - var(--screen-x,0px));bottom:calc(100% - var(--screen-h,100%) - var(--screen-y,0px));max-height:calc(var(--screen-h,100dvh) - 14px)}
+#reader article{max-height:min(67dvh,calc(var(--screen-h,100dvh) - 148px))}
+@media(orientation:landscape){
+ #modal.fromGift:not(.landed) #packet{width:min(88%,calc(var(--screen-h,100vh)*.61))}
+ #modal #holdhint{margin-top:10px}
+ #modal #reader article{max-height:calc(var(--screen-h,100vh) - 138px)}
+}
+@media(max-width:400px) and (orientation:portrait){
+ #experience footer{padding-inline:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ #experience nav{flex-wrap:nowrap;gap:4px}
+ #experience nav button{font-size:clamp(12px,3.8vw,14px);padding:9px 2.7vw;min-height:44px}
+ #experience header{padding: max(9px,env(safe-area-inset-top)) 9px 6px}
+ #experience #heading{font-size:clamp(15px,4.8vw,18px);margin:0 5px}
+ #experience #bag,#experience #sound,#experience #ambience{min-height:44px;width:44px;height:44px;padding:0}
+ #experience #mini{width:28px;height:auto}
+ #experience #ambience{right:9px;top:calc(max(9px,env(safe-area-inset-top)) + 50px)}
+}
+
+@media(max-width:420px){#experience nav:has(button:nth-child(5)) button{padding-inline:1.8vw;font-size:clamp(12px,3.6vw,14px)}}
+@media(max-width:350px){#experience nav button{padding-inline:2vw;font-size:12px}}
+#ytDialog{width:min(94vw,880px);padding:10px;background:#24111b;border:1px solid #d8aa71;border-radius:16px}
+#ytFrame{width:100%;height:min(51vw,65dvh);min-height:200px;border:0;background:#000}
+#ytHelp{font-size:14px;margin:6px}
+#externalYT{color:#ffe3ac;margin-right:15px}
+#heading{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+@media(max-width:420px){nav button{padding-inline:8px;font-size:13px}}
 </style>
-<canvas id="room"></canvas>
+<main id="experience"><canvas id="room"></canvas>
 <header><button id="sound" aria-label="Abrir radio">♫</button><div id="heading"></div><button id="bag" aria-label="Ir al regalo"><canvas id="mini" aria-hidden="true" width="144" height="96"></canvas></button></header>
 <button id="ambience" aria-label="Sonidos de ambiente" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M15 8Q20 12 15 16M18 4Q26 12 18 20"/></svg></button>
 <section id="deck" aria-label="Radio" hidden>
@@ -164,7 +202,8 @@ body:has(#deck:not([hidden])) #hint{display:none}}
 <div id="tip"><svg viewBox="0 0 44 68"><circle cx="22" cy="22" r="16"/><circle cx="22" cy="22" r="4" fill="currentColor"/><path d="M22 42V65m-7-8 7 8 7-8"/></svg></div>
 <aside aria-live="polite"><p></p><div id="steps"><i></i> ✧ <i></i></div></aside>
 </section>
+</main>
 <dialog id="modal"><button id="packet" hidden><span id="pocket"></span><span id="seal">♥</span></button><div id="holdhint" hidden>Mantén pulsado el sello para abrir</div><div id="reader" hidden><article><h2></h2><p></p><em></em></article><div id="pages"><button aria-label="Anterior">‹</button><span></span><button aria-label="Siguiente">›</button></div></div><button id="close">Cerrar</button></dialog>
-<script src="three.min.js"></script><script src="sala.js"></script></html>
+<dialog id="ytDialog" aria-label="Video de YouTube"><iframe id="ytFrame" title="YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="ytHelp"></p><a id="externalYT" target="_blank" rel="noopener">Abrir en YouTube ↗</a><button id="closeYT">Volver a la sala</button></dialog><script src="three.min.js"></script><script src="sala.js?v=case-01"></script></html>
 
 

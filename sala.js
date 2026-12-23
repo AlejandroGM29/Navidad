@@ -790,12 +790,15 @@ for(let s of [-1,1]){
  knobs.push(p);receiverZone(x,1.817,.349,.214,.224,s*2,p)
 }
 hit('Radio',X,1.99,0,1.21,.78,.75)
-let radioLevel=.7,returnView='Chimenea',pressKey=null,pressTime=0
+let dialDelay,radioLevel=.7,returnView='Chimenea',pressKey=null,pressTime=0
 function tuneRadio(action){
  initAudio()
  if(Math.abs(action)===2){
  radioLevel=Math.max(0,Math.min(1,Math.round((radioLevel+action*.05)*10)/10))
  volume();mixSound()
+ clearTimeout(dialDelay)
+ drawDial('Volumen  ·  '+Math.round(radioLevel*100)+' %',Math.max(0,index)+1,tracks.length,playing)
+ dialDelay=setTimeout(showTrack,1200)
  msg('Volumen de la radio · '+Math.round(radioLevel*100)+' %')
  }else{
  let p=keys[action+1];pressKey=p;pressTime=performance.now()
@@ -810,11 +813,413 @@ function updateReceiver(k){
  for(let p of knobs)p.rotation.z+=((.5-radioLevel)*4.5-p.rotation.z)*k
 }
 function touchReceiver(e){
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ aimRay(e)
  const hitKey=ray.intersectObjects(touchZones,false)[0]
  if(hitKey)tuneRadio(hitKey.object.userData.action)
 }
 
+
+
+// Televisor de sobremesa. Orientado hacia el sillón.
+const tvX=2.60,tvZ=2.52,tvYaw=-1.32,tvY=1.27
+const tv=cluster(tvX,0,tvZ)
+tv.rotation.y=tvYaw
+const tvControl=cluster(tvX,0,tvZ,scene)
+tvControl.rotation.y=tvYaw
+light(2.38,2.43,3.56,0xffc585,.94)
+const tvDark=finish(0x231917,.42,.12),tvTrim=finish(0xe7b777,.28,.47)
+shadow(tvX,tvZ,2.34,1.98)
+for(let side of [-1,1])for(let back of [-1,1]){
+ const foot=cluster(side*.597,.03,back*.268,tv)
+ foot.rotation.z=side*.135
+ turnWood(foot,0,0,0,[[.037,0],[.044,.02],[.056,.267],[.081,.32]],walnut)
+ cone(0,.057,0,.041,.042,.059,brass,foot)
+}
+box(0,.484,0,1.51,.403,.735,walnut,tv,.036)
+box(0,.692,0,1.606,.081,.79,cherry,tv,.027)
+box(0,.656,0,1.575,.013,.772,brass,tv)
+
+box(0,.762,0,1.21,.071,.56,ebony,tv,.023)
+box(0,tvY,0,1.432,.969,.677,cherry,tv,.093)
+box(0,tvY,.318,1.347,.879,.081,tvTrim,tv,.038)
+box(0,tvY,.345,1.32,.849,.052,tvDark,tv,.025)
+box(-.11,tvY,.37,1.042,.79,.053,brass,tv,.026)
+box(-.11,tvY,.388,1.016,.767,.051,tvDark,tv,.025)
+box(.528,tvY,.377,.218,.798,.044,walnut,tv,.021)
+for(let j=0;j<9;j++)box(.529,1.032+j*.019,.403,.162,.009,.009,metal,tv,.004)
+for(let y of [1.523,1.294]){
+ cone(.53,y,.416,.084,.084,.038,tvTrim,tv).rotation.x=PI/2
+ cone(.53,y,.45,.073,.073,.057,ebony,tv).rotation.x=PI/2
+ ring(tv,.53,y,.481,.061,.004,brass)
+ for(let j=0;j<12;j++){
+ let a=j*PI/6
+ ball(.53+.094*cos(a),y+.094*sin(a),.404,.004,.004,.003,giltEdge,tv)
+ }
+}
+const knobTV=cluster(.53,1.523,.484,tvControl)
+box(0,.032,0,.009,.046,.005,giltEdge,knobTV)
+const muteTV=cluster(.53,1.294,.484,tvControl)
+box(0,.032,0,.009,.046,.005,giltEdge,muteTV)
+const pilot=flat(0xa52616)
+ball(.53,.951,.407,.017,.017,.013,pilot,tv)
+const tvBadge=tex(c=>{c.fillStyle='#f6c180';c.textAlign='center';c.font='italic bold 46px Georgia';c.fillText('Aurora',128,53)},256,72)
+front(.53,1.676,.374,.174,.049,tvBadge,tv,true)
+ball(.04,1.752,-.119,.18,.067,.113,ebony,tv)
+for(let s of [-1,1]){
+ let a=V(.04+s*.045,1.79,-.11),b=V(.04+s*.519,2.206+(s>0?.11:0),-.155)
+ line(a,b,.009,metal,tv);line(a,a.clone().lerp(b,.49),.014,brass,tv)
+ ball(...b,.019,.019,.019,brass,tv)
+}
+// Cristal curvo y máscara de esquinas. Se conserva la proporción del video.
+const dvds=(Array.isArray(data.dvds)?data.dvds:[]).filter(d=>typeof d?.video==='string'&&d.video.trim()).map((d,i)=>({...d,titulo:d.titulo||'DVD '+(i+1)}))
+if(!dvds.length&&typeof data.video==='string'&&data.video.trim())dvds.push({titulo:'DVD 1',video:data.video})
+const screenUniforms={tick:time,movie:{value:null},tvSignal:{value:0},ratio:{value:4/3}}
+const glassTV=new T.ShaderMaterial({uniforms:screenUniforms,side:T.DoubleSide,
+ vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 st;uniform sampler2D movie;uniform float tick,tvSignal,ratio;
+ void main(){
+ vec2 p=st*2.-1.;
+ float q=pow(abs(p.x),7.)+pow(abs(p.y),7.);
+ if(q>1.)discard;
+ vec3 c=mix(vec3(.068,.092,.102),vec3(.205,.257,.252),st.y);
+ c+=vec3(.047,.057,.059)*(1.-length(p));
+ c+=vec3(.085,.085,.09)*smoothstep(.57,.98,st.y-.21*st.x);
+ c+=vec3(.204,.12,.05)*exp(-13.*length((p+vec2(.78,.51))*vec2(.85,.52)));
+ c+=vec3(.06,.08,.103)*smoothstep(.96,.985,st.y-.125*st.x);
+ c*=1.-.59*q;
+ if(tvSignal>-.5&&tvSignal<.5){
+ float grain=fract(sin(dot(floor(st*vec2(360.,270.)),vec2(12.9898,78.233))+floor(tick*23.))*43758.54);
+ float scan=sin(st.y*780.)*.018+.024*sin(st.y*12.-tick*1.2);
+ c=c*.36+vec3(.022,.184,.85)*(.94-.21*dot(p,p)+scan)+.042*grain;
+ }
+ if(tvSignal>.5){
+ vec2 t=p*max(vec2(1.),vec2(1.35/ratio,ratio/1.35));
+ c=max(abs(t.x),abs(t.y))>1.?vec3(.02):texture2D(movie,.5+.5*t).rgb;
+ }
+ gl_FragColor=vec4(c,1.);}`})
+const screenTV=surface(tvControl,glassTV,40,28,(u,v)=>[-.11+(u-.5)*.984,tvY+(.5-v)*.729,.415+.059*sin(u*PI)*sin(v*PI)])
+const tvTargets=[]
+function zoneTV(x,y,z,w,h,d,action){
+ let m=box(x,y,z,w,h,d,new T.MeshBasicMaterial({visible:false}),tvControl)
+ m.name=action;tvTargets.push(m);return m
+}
+targets.push(zoneTV(0,1.26,0,1.45,1,.72,'TV'))
+zoneTV(.535,1.296,.47,.247,.219,.09,'mute')
+zoneTV(.535,1.533,.47,.247,.234,.09,'power')
+zoneTV(-.11,tvY,.421,1.034,.799,.162,'screen')
+zoneTV(0,.49,.445,1.29,.255,.072,'deck')
+let movie=null,tvReturn='Entrada',tvPower=true,tvMuted=false,disc=null,hiss
+// Reproductor integrado en el mueble y bandeja telescópica.
+const chassis=finish(0x242029,.43,.42),carbon=finish(0x100e16,.48,.13)
+box(0,.49,.375,1.31,.262,.108,chassis,tv,.021)
+box(0,.49,.429,1.252,.203,.012,carbon,tv,.005)
+for(let y of [.384,.595])box(0,y,.436,1.27,.005,.006,brass,tv)
+box(-.119,.49,.44,.685,.091,.018,flat(0x08060b),tv)
+const tray=cluster(-.119,.486,.44,tvControl)
+box(0,0,-.24,.627,.028,.46,chassis,tray,.009)
+cone(0,.015,-.23,.203,.203,.004,carbon,tray)
+ring(tray,0,.018,-.23,.19,.003,metal).rotation.x=PI/2
+box(0,0,0,.667,.079,.036,chassis,tray,.01)
+box(0,.021,.019,.55,.003,.003,tvTrim,tray)
+const displayDVD=tex((c,w,h)=>{
+ c.fillStyle='#11171a';c.fillRect(0,0,w,h)
+ c.fillStyle='#9dfcdb';c.font='bold 59px monospace';c.textAlign='center';c.fillText('DVD  ▸',w/2,72)
+},300,100)
+mesh(new T.PlaneGeometry(.211,.072),new T.MeshBasicMaterial({map:displayDVD}),.372,.49,.441,tv)
+for(let x of [-.545,.55]){
+ cone(x,.49,.45,.042,.042,.028,brass,tv).rotation.x=PI/2
+ cone(x,.49,.466,.032,.032,.01,chassis,tv).rotation.x=PI/2
+}
+ball(-.545,.49,.473,.01,.01,.005,flat(0x8feccb),tv)
+for(let i=0;i<3;i++)box(.55,.481+i*.009,.474,.032-i*.009,.005,.003,lit,tv)
+
+// La caja, la bisagra y el disco comparten el espacio local del televisor.
+const jewel=cluster(0,0,0,tvControl),caseLid=cluster(-.211,0,.016,jewel)
+const resin=finish(0x181827,.29,.2),inlay=finish(0x3e2030,.45,.21)
+box(0,0,-.016,.427,.607,.032,resin,jewel,.014)
+box(0,0,.001,.405,.58,.009,inlay,jewel,.004)
+box(.211,0,.013,.424,.607,.026,resin,caseLid,.012)
+cone(0,0,0,.013,.013,.584,resin,caseLid)
+for(let y of [-.273,.273])cone(0,y,0,.014,.014,.029,brass,caseLid)
+for(let y of [-.27,.27])for(let x of [-.176,.176])box(x,y,.01,.036,.006,.01,brass,jewel)
+ring(jewel,0,0,.01,.189,.006,resin)
+cone(0,0,.015,.021,.021,.029,metal,jewel).rotation.x=PI/2
+const sleeve=new T.MeshBasicMaterial(),liner=new T.MeshBasicMaterial()
+mesh(new T.PlaneGeometry(.402,.576),sleeve,.211,0,.027,caseLid)
+mesh(new T.PlaneGeometry(.397,.569),liner,.211,0,-.002,caseLid).rotation.y=PI
+const vinyl=cluster(0,0,0,tvControl)
+const foil=new T.MeshBasicMaterial({side:T.DoubleSide})
+mesh(new T.RingGeometry(.022,.178,100),foil,0,0,0,vinyl)
+ring(vinyl,0,0,0,.178,.002,tvTrim)
+ring(vinyl,0,0,0,.023,.002,brass)
+ring(vinyl,0,0,.001,.043,.0014,tvTrim)
+jewel.visible=vinyl.visible=false
+let pick=0,modeDVD='',openingDVD=0,hand=null,discLift=0,discFlight=0,grab=0
+const easeDVD=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)}
+function setArt(mat,map){mat.map?.dispose();mat.map=map;mat.needsUpdate=true}
+function decorate(item){
+ const title=item.titulo
+ function art(c,w,h,inside){
+  let g=c.createLinearGradient(0,0,w,h)
+  g.addColorStop(0,inside?'#401125':'#082136');g.addColorStop(1,inside?'#a4353a':'#247574')
+  c.fillStyle=g;c.fillRect(0,0,w,h)
+  c.strokeStyle='#efc67d';c.lineWidth=3;c.strokeRect(19,19,w-38,h-38)
+  c.lineWidth=1;c.strokeRect(26,26,w-52,h-52)
+  for(let i=0;i<122;i++){c.fillStyle='#fff1bd99';c.beginPath();c.arc(34+(i*73)%440,35+(i*i*11)%646,1+i%3,0,tau);c.fill()}
+  c.textAlign='center';c.fillStyle='#ffdf9e';c.font='bold 24px Georgia';c.fillText('D  V  D',256,90)
+  flake(c,256,257,inside?111:85,'#ffdb94')
+  c.font='italic 52px Georgia';c.fillText(title,256,457,419)
+  c.font='20px Georgia';c.fillText('✦     D I C I E M B R E     ✦',256,525)
+  for(let i=0;i<15;i++){
+   const x=i*33+30,y=692
+   c.fillStyle=i%2?'#081622':'#132337'
+   for(let j=0;j<3;j++){c.beginPath();c.moveTo(Math.max(29,x-31),y-j*21);c.lineTo(x,y-62-j*21-i%4*11);c.lineTo(Math.min(483,x+31),y-j*21);c.fill()}
+  }
+ }
+ setArt(sleeve,tex((...args)=>art(...args,false),512,732))
+ setArt(liner,tex((...args)=>art(...args,true),512,732))
+ if(item.caratula){
+  const current=sleeve.map,img=new Image()
+  img.crossOrigin='anonymous'
+  img.onload=()=>{
+   if(current!==sleeve.map)return
+   const c=current.image.getContext('2d'),s=Math.max(512/img.width,732/img.height)
+   c.drawImage(img,(512-img.width*s)/2,(732-img.height*s)/2,img.width*s,img.height*s);current.needsUpdate=true
+  }
+  img.src=item.caratula
+ }
+ setArt(foil,tex((c,n)=>{
+  const g=c.createConicGradient(.45,256,256)
+  ;['#7183a5','#d6ffff','#ffbdd8','#fcf8be','#677693','#b2f5e5','#e2dfff','#fef0c0','#7183a5'].forEach((v,i)=>g.addColorStop(i/8,v))
+  c.fillStyle=g;c.fillRect(0,0,n,n)
+  for(let j=64;j<256;j+=4){c.strokeStyle='#fff5e02b';c.beginPath();c.arc(256,256,j,0,tau);c.stroke()}
+  c.fillStyle='#531b32';c.beginPath();c.arc(256,256,190,0,tau);c.fill()
+  c.strokeStyle='#ffd691';c.lineWidth=3;c.stroke()
+  c.fillStyle='#ffdfaa';c.textAlign='center';c.font='italic 35px Georgia';c.fillText(title,256,167,272)
+  c.font='bold 28px Georgia';c.fillText('D V D',256,385)
+  flake(c,120,256,25,'#ffdfaa');flake(c,392,256,25,'#ffdfaa')
+  c.fillStyle='#22212b';c.beginPath();c.arc(256,256,60,0,tau);c.fill()
+ },512))
+}
+function caseMenu(){
+ clearTimeout(delay);nav.replaceChildren()
+ $('#heading').textContent=dvds[pick].titulo
+ if(modeDVD==='insert'){hint.textContent='Insertando el disco…';return}
+ button(nav,'‹ Volver',cancelCase)
+ if(modeDVD==='open'){
+  hint.textContent='Desliza el disco hacia arriba'
+  button(nav,'Sacar disco',launchDisc)
+ }else{
+  hint.textContent='Desliza la tapa hacia la izquierda'
+  if(dvds.length>1)button(nav,'◀',()=>showCase(-1))
+  button(nav,'Abrir caja',()=>{modeDVD='unfold'})
+  if(dvds.length>1)button(nav,'▶',()=>showCase(1))
+  if(disc)button(nav,'Expulsar',()=>{blueScreen();caseMenu()})
+ }
+}
+function showCase(delta=0){
+ pick=(pick+delta+dvds.length)%dvds.length
+ decorate(dvds[pick])
+ grab=openingDVD=discLift=discFlight=0;hand=null;modeDVD='closed'
+ jewel.visible=vinyl.visible=true
+ frameView('TV');caseMenu()
+}
+function cancelCase(){
+ modeDVD='';hand=null;jewel.visible=vinyl.visible=false
+ tray.position.z=.44
+ frameView('TV');nav.replaceChildren();tvPanel()
+}
+function browseDVD(){
+ if(!dvds.length){msg('Aún no hay películas en la colección');return}
+ showCase()
+}
+function launchDisc(){
+ if(modeDVD!=='open')return
+ hand=null;modeDVD='insert';discFlight=0;caseMenu();frameView('TV')
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||!['closed','open'].includes(modeDVD)||modal.open)return
+ aimRay(e)
+ const target=modeDVD==='closed'?caseLid:vinyl
+ if(!ray.intersectObject(target,true).length&&!(target===vinyl&&ray.ray.distanceToPoint(vinyl.getWorldPosition(V()))<.18*vinyl.scale.x))return
+ hand={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)
+})
+canvas.addEventListener('pointermove',e=>{
+ if(!hand||hand.id!==e.pointerId)return
+ const unit=Math.min(screenW,screenH)
+ if(modeDVD==='closed')openingDVD=T.MathUtils.clamp((hand.x-e.clientX)/(.36*unit),0,1)
+ else discLift=T.MathUtils.clamp((hand.y-e.clientY)/(.21*unit),0,1)
+})
+canvas.addEventListener('pointerup',e=>{
+ if(!hand||hand.id!==e.pointerId)return
+ hand=null
+ if(modeDVD==='closed'&&openingDVD>.35)modeDVD='unfold'
+ if(modeDVD==='open'&&discLift>.32)launchDisc()
+})
+canvas.addEventListener('lostpointercapture',()=>{hand=null})
+function animateCase(dt){
+ if(!modeDVD)return
+ grab=Math.min(1,grab+dt*1.75)
+ if(modeDVD==='unfold'){
+  openingDVD=Math.min(1,openingDVD+dt*1.8)
+  if(openingDVD===1){modeDVD='open';caseMenu()}
+ }
+ if(!hand&&modeDVD==='closed')openingDVD=Math.max(0,openingDVD-dt*2)
+ if(!hand&&modeDVD==='open')discLift=Math.max(0,discLift-dt*3)
+ if(modeDVD==='insert'){discFlight+=dt;discLift=Math.min(1,discLift+dt*4)}
+ const a=easeDVD(grab),p=easeDVD(openingDVD),f=easeDVD((discFlight-.25)/1.08),slide=easeDVD((discFlight-1.55)/.66)
+ const vanish=easeDVD((discFlight-.23)/.62)
+ const size=cam.aspect<1?Math.min(1.5,.9/cam.aspect):1
+ jewel.position.set(.211*p*size-1.4*vanish,1.14-.62*(1-a)-.35*vanish,1.16-.27*(1-a))
+ jewel.scale.setScalar(size*(.78+.22*a))
+ jewel.rotation.set(-.29,.42*(1-a)-.11+.11*p,-.12*(1-a)-.04*(1-p))
+ caseLid.rotation.y=-p*3.02
+ jewel.visible=vanish<1
+ tray.position.z=.44+.52*(easeDVD(discFlight/.68)-slide)
+ const local=V(0,.08*discLift,.017+.194*discLift).multiplyScalar(jewel.scale.x).applyQuaternion(jewel.quaternion)
+ local.add(V(.211*p*size,1.14-.62*(1-a),jewel.position.z))
+ vinyl.position.copy(local).lerp(V(-.119,.512,tray.position.z-.23),f)
+ vinyl.position.y+=.14*sin(PI*f)
+ vinyl.rotation.set(jewel.rotation.x*(1-f)-PI/2*f,jewel.rotation.y*(1-f),jewel.rotation.z*(1-f)+.3*sin(PI*f))
+ vinyl.scale.setScalar(jewel.scale.x*(1-f)+f)
+ if(discFlight>2.3){
+  const item=dvds[pick];cancelCase()
+  const id=youtubeID(item.video)
+  if(id)openYT(id);else insertDVD(item)
+ }
+}
+function youtubeID(url){
+ try{
+  const u=new URL(url),domain=u.hostname.replace(/^(www\.|m\.)/,'')
+  const key=domain==='youtu.be'?u.pathname.slice(1):domain==='youtube.com'?u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1]:''
+  return /^[\w-]{11}$/.test(key||'')?key:''
+ }catch{return ''}
+}
+const ytDialog=$('#ytDialog')
+function openYT(id){
+ tvPower=true;blueScreen()
+ $('#externalYT').href='https://www.youtube.com/watch?v='+id
+ const frame=$('#ytFrame')
+ frame.hidden=location.protocol==='file:'
+ if(!frame.hidden)frame.src='https://www.youtube.com/embed/'+id+'?playsinline=1&autoplay=1'
+ $('#ytHelp').textContent=frame.hidden?'Para probar YouTube dentro de la sala, abre el proyecto desde un servidor web.':'Si el video no inicia, pulsa ▶ o ábrelo en YouTube.'
+ ytDialog.showModal();mixSound();volume()
+}
+$('#closeYT').onclick=()=>ytDialog.close()
+ytDialog.onclose=()=>{$('#ytFrame').removeAttribute('src');mixSound();volume()}
+
+
+
+
+function setupHiss(){
+ const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+ const pcm=buffer.getChannelData(0)
+ for(let i=0;i<pcm.length;i++)pcm[i]=Math.random()*2-1
+ const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+ noise.buffer=buffer;noise.loop=true
+ filter.type='lowpass';filter.frequency.value=3800
+ hiss=ctx.createGain();hiss.gain.value=0
+ noise.connect(filter);filter.connect(hiss);hiss.connect(fxBus);noise.start()
+}
+function tvStatus(){
+ const playing=movie&&!movie.paused
+ pilot.color.setHex(tvPower?0x9cffac:0xc4321c)
+ knobTV.rotation.z=tvPower?-.84:.65
+ muteTV.rotation.z=tvMuted?.94:-.71
+ if(view==='TV'&&!modeDVD){
+  const toggle=$('#tvToggle')
+  if(toggle)toggle.textContent=!tvPower?'Encender':!disc?'Apagar':playing?'Pausar':'Reanudar'
+  const sound=$('#tvVolume')
+  if(sound)sound.textContent=tvMuted?'Activar audio':'Silenciar'
+  $('#heading').textContent=disc&&tvPower?disc.titulo:'TV'
+  views.TV[2]=!tvPower?'La tele está apagada':disc?'Toca la pantalla para reproducir o pausar':dvds.length?'Elige un DVD para comenzar':'Sin disco'
+  clearTimeout(delay);hint.textContent=views.TV[2]
+ }
+ volume();mixSound()
+}
+function blueScreen(){
+ movie?.pause();disc=null
+ screenUniforms.tvSignal.value=tvPower?0:-1
+ tvStatus()
+}
+function playDVD(){
+ const selected=disc
+ movie.play().catch(e=>{
+  if(e.name==='AbortError'||selected!==disc)return
+  tvStatus()
+  if(view==='TV')msg('No se pudo reproducir el DVD')
+ })
+}
+function insertDVD(item){
+
+ if(!movie){
+  movie=document.createElement('video')
+  movie.playsInline=true;movie.setAttribute('playsinline','');movie.preload='none'
+  movie.onloadedmetadata=()=>screenUniforms.ratio.value=movie.videoWidth/movie.videoHeight
+  movie.onplaying=()=>{
+   if(!tvPower||!disc||document.hidden){movie.pause();return}
+   screenUniforms.tvSignal.value=1;tvStatus()
+  }
+  movie.onpause=tvStatus
+  movie.onended=blueScreen
+  movie.onerror=()=>{blueScreen();if(view==='TV')msg('No se pudo abrir el DVD')}
+ }
+ tvPower=true
+ if(item!==disc){
+  movie.pause();disc=item
+  screenUniforms.tvSignal.value=0
+  screenUniforms.movie.value?.dispose()
+  movie.src=item.video
+  const texture=new T.VideoTexture(movie)
+  texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
+  screenUniforms.movie.value=texture
+ }
+ movie.muted=tvMuted
+ playDVD();tvStatus()
+}
+function operateTV(action){
+ if(action==='deck'){browseDVD();return}
+ if(action==='mute'){tvMuted=!tvMuted;if(movie)movie.muted=tvMuted;tvStatus();return}
+ if(!tvPower){tvPower=true;screenUniforms.tvSignal.value=0;if(disc)playDVD();tvStatus();return}
+ if(action==='power'){tvPower=false;movie?.pause();screenUniforms.tvSignal.value=-1;tvStatus();return}
+ if(!disc){browseDVD();return}
+ if(movie.paused)playDVD();else movie.pause()
+}
+function tvPanel(){
+ button(nav,'‹ Volver',()=>travel(tvReturn))
+ button(nav,'DVD',browseDVD)
+ button(nav,'',()=>operateTV(disc?'screen':'power'));nav.lastChild.id='tvToggle'
+ button(nav,'',()=>operateTV('mute'));nav.lastChild.id='tvVolume'
+ tvStatus()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)movie?.pause()})
+
+
+
+
+// La cámara de entrada en vertical puede estar detrás de esta pared.
+const foyer=cluster(0,0,7.92,scene)
+box(0,2.63,.075,8.1,5.4,.15,wall,foyer)
+for(let x of [-3.8,-2.8,-1.8,-.8,.2,3.64])box(x,2.57,-.05,.12,5.14,.11,walnut,foyer)
+for(let y of [.13,1.04,4.93])box(0,y,-.075,7.94,.17,.14,cherry,foyer,.012)
+const entryDoor=cluster(1.98,0,-.14,foyer)
+box(0,1.72,0,2.02,3.44,.14,ebony,entryDoor)
+box(0,1.69,-.08,1.84,3.32,.092,cherry,entryDoor,.015)
+for(let s of [-1,1]){
+ box(s*1.015,1.75,-.09,.179,3.5,.24,walnut,entryDoor,.022)
+ box(s*.946,1.74,-.22,.018,3.48,.016,brass,entryDoor)
+ for(let [y,h] of [[.74,1.07],[2.34,1.64]]){
+  box(.418*s,y,-.132,.697,h,.026,ebony,entryDoor,.011)
+  box(.418*s,y,-.16,.631,h-.07,.062,walnut,entryDoor,.026)
+  box(.418*s,y,-.2,.509,h-.2,.021,cherry,entryDoor,.009)
+ }
+}
+for(let [y,w,h] of [[3.46,2.22,.19],[3.605,2.35,.11],[3.68,2.42,.045]])box(0,y,-.12,w,h,.25,walnut,entryDoor,.015)
+box(0,.028,-.106,2.14,.05,.27,brass,entryDoor)
+box(-.755,1.53,-.227,.145,.341,.052,brass,entryDoor,.019)
+ball(-.755,1.585,-.318,.092,.092,.094,tvTrim,entryDoor)
+ball(-.755,1.433,-.258,.021,.028,.012,ebony,entryDoor)
+light(1.44,2.78,6.26,0xffbd79,2.32)
 
 // Instanciar piezas repetidas y unir la geometría de las piezas únicas por material
 fixed.updateMatrixWorld(true)
@@ -897,6 +1302,7 @@ function drift(t){curlSmoke(t);
 
 const modal=$('#modal'),packet=$('#packet'),paper=$('article'),hint=$('#hint'),nav=$('nav')
 const views={
+ TV:[[0,1.4,0],[tvX,1.24,tvZ],'Elige un DVD','#ffdfae'],
  Radio:[[X,2.076,1.385],[X,1.977,.19],'− y + controlan el volumen','#ffdaa2'],
  Entrada:[[0,1.76,7],[0,1.85,0],'Toca un rincón para acercarte','#ffe8be'],
  Sillón:[[-1.52,1.53,2.32],[.7,1.71,0],'Desliza para mirar alrededor','#ffe1af'],
@@ -909,7 +1315,7 @@ const key='navidad:v2:'+data.nombre
 try{owned=localStorage.getItem(key)==='1'}catch{}
 function msg(t){clearTimeout(delay);hint.textContent=t;delay=setTimeout(()=>hint.textContent=views[view][2],4200)}
 function button(host,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;host.append(b)}
-function volume(){if(gain&&playing)gain.gain.setTargetAtTime(radioLevel*(view==='Ventana'?.1:.49),ctx.currentTime,.095)}
+function volume(){if(gain&&playing)gain.gain.setTargetAtTime(radioLevel*(ytDialog.open||movie&&!movie.paused&&!movie.muted?0:view==='Ventana'?.1:.49),ctx.currentTime,.095)}
 // El primer gesto desbloquea el audio en el teléfono.
 const deck=$('#deck'),muteFX=$('#ambience'),tracks=data.canciones
 const clipPaths={fuego:'sonidos/fuego.mp3',hoja:'sonidos/hoja.mp3'}
@@ -952,14 +1358,24 @@ function initAudio(){
  player.onended=()=>music(1)
  player.onerror=()=>{stop();msg('No se pudo abrir la canción')}
  fxBus=ctx.createGain();fxBus.connect(ctx.destination)
- fireGain=ctx.createGain();fireGain.connect(fxBus)
+ fireGain=ctx.createGain();fireGain.connect(fxBus);setupHiss()
  ready=Promise.all(Object.entries(clipPaths).map(async([key,path])=>{
  try{
  let bytes=await (await fetch(path)).arrayBuffer()
  fxBuffers[key]=await ctx.decodeAudioData(bytes)
  if(key==='fuego'){
- let src=ctx.createBufferSource();src.buffer=fxBuffers.fuego;src.loop=true;src.loopEnd=src.buffer.duration
- src.connect(fireGain);src.start();mixSound()
+ let src=ctx.createBufferSource();let firePCM=fxBuffers.fuego;src.loop=true
+ // Pequeña mezcla adicional para absorber el relleno del decodificador MP3.
+ const fade=Math.floor(firePCM.sampleRate*.14)
+ for(let channel=0;channel<firePCM.numberOfChannels;channel++){
+  let samples=firePCM.getChannelData(channel)
+  for(let i=0;i<fade;i++){
+   let a=i*PI/(2*fade),j=samples.length-fade+i
+   samples[j]=samples[j]*cos(a)+samples[i]*sin(a)
+  }
+ }
+ src.buffer=firePCM;src.loopStart=fade/src.buffer.sampleRate;src.loopEnd=src.buffer.duration
+ src.connect(fireGain);fireGain.gain.value=0;src.start();mixSound()
  }
  }catch(err){console.warn('Audio',key,err)}
  }))
@@ -968,13 +1384,14 @@ function initAudio(){
  unlocked=true;mixSound()
 }
 function mixSound(){
+ if(hiss)hiss.gain.setTargetAtTime(!ytDialog.open&&tvPower&&!disc&&!tvMuted?(view==='TV'?.048:view==='Ventana'?.004:.016):0,ctx.currentTime,.085)
  if(basicFire){
  basicFire.volume=ambience?(view==='Chimenea'?.45:.13):0;basicFire.muted=!ambience
- if(player)player.volume=radioLevel*(view==='Ventana'?.12:.6)
+ if(player)player.volume=radioLevel*(ytDialog.open||movie&&!movie.paused&&!movie.muted?0:view==='Ventana'?.12:.6)
  }
  if(!fxBus)return
  fxBus.gain.setTargetAtTime(ambience?1:0,ctx.currentTime,.045)
- fireGain.gain.setTargetAtTime(({Entrada:.135,Chimenea:.36,Radio:.245,Pino:.161,Sillón:.186,Ventana:.044})[view],ctx.currentTime,.33)
+ fireGain.gain.setTargetAtTime(({Entrada:.135,Chimenea:.36,Radio:.245,TV:.114,Pino:.161,Sillón:.186,Ventana:.044})[view],ctx.currentTime,.33)
 }
 function effect(key,vol=1,speed=1){
  if(basicAudio&&ambience&&basicFire){let clip=new Audio(clipPaths[key]);clip.volume=vol;clip.play()?.catch(()=>{});return}
@@ -992,14 +1409,14 @@ document.addEventListener('pointerdown',initAudio,{capture:true,once:true})
 document.addEventListener('keydown',initAudio,{capture:true,once:true})
 document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}})
 muteFX.onclick=()=>{initAudio();ambience=!ambience;muteFX.setAttribute('aria-pressed',String(ambience));muteFX.querySelector('.waves').style.display=ambience?'':'none';mixSound();msg(ambience?'Ambiente activado':'Ambiente en silencio')}
-function showTrack(){
+function showTrack(){clearTimeout(dialDelay)
  $('#trackTitle').textContent=tracks[Math.max(index,0)]?.titulo||'Sin canciones'
  $('#number').textContent='RADIO  ·  '+(Math.max(0,index)+1)+' / '+tracks.length
  $('#play').setAttribute('aria-label',playing?'Pausar':'Reproducir')
  $('#play path').setAttribute('d',playing?'M5 4H10V20H5Z M14 4H19V20H14Z':'M6 3L21 12L6 21Z')
  drawDial($('#trackTitle').textContent,Math.max(0,index)+1,tracks.length,playing)
  glyphs[0].visible=!playing;glyphs[1].visible=playing
- $('#sound').textContent='♫'
+ $('#sound').textContent=view==='Radio'?'‹':'♫'
 }
 function openRadio(){
  initAudio()
@@ -1012,14 +1429,17 @@ $('#next').onclick=()=>tuneRadio(1)
 $('#exitRadio').onclick=()=>travel(returnView)
 document.addEventListener('keydown',e=>{if(view==='Radio'&&!modal.open&&guide.hidden){if(e.key==='Escape')travel(returnView);if(e.key==='ArrowLeft')tuneRadio(-1);if(e.key==='ArrowRight')tuneRadio(1)}})
 function travel(name){
+
+ if(name==='TV'&&view!=='Radio'&&view!=='TV')tvReturn=view
  if(name!==view)deck.hidden=true
  go(name)
 }
 
 
 
-function go(name){
- moved=false;yaw=pitch=0;view=name;let [a,b,t,color]=views[name];goal=V(...a);aim=V(...b)
+function frameView(name){
+ const [a,b]=views[name]
+ goal=V(...a);aim=V(...b)
  if(name==='Entrada')goal.z=Math.max(5.85,5.42/cam.aspect)
  if(name==='Pino')goal.z=Math.max(3,1.42/cam.aspect+1.1)
  if(name==='Chimenea')goal.z=Math.max(3.12,1.58/cam.aspect+.42)
@@ -1034,29 +1454,99 @@ function go(name){
   if(name==='Ventana'){goal.set(-1.8,2.34,-.016);aim.set(-1.8,2.055,-5);cam.fov=55}
   if(wide>2.25&&name==='Entrada')cam.fov=40
  }
- deck.hidden=name!=='Radio'
- $('#sound').textContent=name==='Radio'?'‹':'♫'
- $('#sound').setAttribute('aria-label',name==='Radio'?'Volver':'Abrir radio')
  if(name==='Radio'){
   cam.fov=49
   goal.z=.30+Math.max(1.11,1.48/cam.aspect)
   if(cam.aspect<1.12)goal.y=2.14
  }
- cam.updateProjectionMatrix();mixSound()
+
+ if(name==='TV'){
+  cam.fov=45
+  const dist=.42+Math.max(1.94,2.03/cam.aspect)
+  goal.set(tvX+sin(tvYaw)*dist,modeDVD?(modeDVD==="insert"?2.05:1.65):1.416,tvZ+cos(tvYaw)*dist)
+  aim.set(tvX,modeDVD?(modeDVD==="insert"?.21:cam.aspect<1?.98:.68):.904,tvZ)
+ }
+ if(name==='Sillón')aim.set(1.6,1.44,cam.aspect<1?2.04:1.05)
+ cam.updateProjectionMatrix()
+}
+function go(name){
+ if(modeDVD&&name!=='TV')cancelCase()
+ moved=false;yaw=pitch=0;view=name
+ const [,,t,color]=views[name]
+ frameView(name)
+  deck.hidden=name!=='Radio'
+ $('#sound').textContent=name==='Radio'?'‹':'♫'
+ $('#sound').setAttribute('aria-label',name==='Radio'?'Volver':'Abrir radio')
+
+ mixSound()
  $('#heading').textContent=name==='Entrada'?data.titulo:name
  paper.style.setProperty('--paper','linear-gradient(120deg,'+color+',#fff4d9 80%,'+color+')')
  clearTimeout(delay);hint.textContent=t;nav.replaceChildren()
+ if(name==='TV'){tvPanel();return}
  if(name==='Radio'){button(nav,'‹ Volver',()=>travel(returnView));volume();return}
- let choices={Entrada:['Sillón','Pino','Chimenea','Ventana'],Sillón:['Entrada','Pino','Chimenea'],Pino:['Entrada','Sillón'],Chimenea:['Entrada','Radio','Ventana'],Ventana:['Entrada','Sillón']}[name]
+ let choices={Entrada:['Sillón','Pino','Chimenea','Ventana','TV'],Sillón:['Entrada','Pino','Chimenea','TV'],Pino:['Entrada','Sillón'],Chimenea:['Entrada','Radio','Ventana','TV'],Ventana:['Entrada','Sillón']}[name]
  choices.forEach(n=>button(nav,n==='Entrada'?'‹ Sala':n==='Radio'?'♫ Radio':n,()=>choose(n)))
  volume()
 }
+
+// Los navegadores internos pueden cambiar el área visible sin redimensionar window.
+const frameRoot=$('#experience'),visual=window.visualViewport
+let screenW=0,screenH=0,queued=0,lastShape='',pixelBudget=1.65,repaint=true
+function canvasPoint(e){
+ const rect=canvas.getBoundingClientRect()
+ return {x:(e.clientX-rect.left)*screenW/rect.width,y:(e.clientY-rect.top)*screenH/rect.height}
+}
+function aimRay(e){
+ const rect=canvas.getBoundingClientRect()
+ if(!rect.width||!rect.height)return
+ ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},cam)
+}
 function resize(){
- let w=document.documentElement.clientWidth,h=innerHeight
- r.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1550000/(w*h))))
- r.setSize(w,h);cam.aspect=w/h;go(view);fitBox()
+ queued=0
+ const root=document.documentElement
+ // Mantener el zoom de accesibilidad a cargo del navegador.
+ if(visual&&Math.abs(visual.scale-1)>.02&&screenW)return
+ const usable=visual&&visual.width>0&&visual.height>0
+ const width=usable?visual.width:root.clientWidth
+ const height=usable?visual.height:root.clientHeight
+ const left=usable?visual.offsetLeft:0,top=usable?visual.offsetTop:0
+ if(width<2||height<2)return
+ const shape=[width,height,left,top,devicePixelRatio].join('/')
+ if(lastShape!==shape){
+  lastShape=shape
+  for(const [prop,n] of Object.entries({w:width,h:height,x:left,y:top})){
+   root.style.setProperty('--screen-'+prop,n+'px')
+  }
  }
-addEventListener('resize',resize)
+ const rect=canvas.getBoundingClientRect()
+ const w=rect.width,h=rect.height
+ if(w<2||h<2)return
+ const dpr=Math.min(devicePixelRatio||1,pixelBudget,Math.sqrt(1550000/(w*h)))
+ if(w===screenW&&h===screenH&&r.getPixelRatio()===dpr)return
+ const rotated=screenW>0&&(screenW>screenH)!==(w>h)
+ screenW=w;screenH=h
+ // El tamaño de estilo lo controla el contenedor, no el búfer WebGL.
+ r.setDrawingBufferSize(w,h,dpr)
+ cam.aspect=w/h
+ frameView(view)
+ if(rotated){pos.copy(goal);look.copy(aim);pan=null}
+ if(drag){drag.start=progress;drag.y=drag.lastY}
+ fitBox();repaint=true
+}
+function requestFit(){
+ if(!queued)queued=requestAnimationFrame(resize)
+}
+function settle(){
+ requestFit()
+ for(const delay of [100,350,850])setTimeout(requestFit,delay)
+}
+for(const type of ['resize','pageshow','orientationchange'])window.addEventListener(type,settle,{passive:true})
+visual?.addEventListener('resize',requestFit,{passive:true})
+visual?.addEventListener('scroll',requestFit,{passive:true})
+window.screen.orientation?.addEventListener?.('change',settle)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)settle()})
+if(window.ResizeObserver)new ResizeObserver(requestFit).observe(frameRoot)
+
 function music(next){
  initAudio()
  if(basicAudio){fallbackMusic(next);return}
@@ -1113,7 +1603,20 @@ const paperRed=painted((c,n)=>{
  grain(c,n,64000)
 })
 const ruby=new T.MeshStandardMaterial({color:0x89102b,roughness:.41}),gilt=new T.MeshStandardMaterial({color:0xffc771,metalness:.25,roughness:.29})
-function block(parent,c,x,y,z,w,h,d,b=.012){let m=box(x,y,z,w,h,d,c,parent,b);m.receiveShadow=m.castShadow=true;return m}
+function block(parent,c,x,y,z,w,h,d,b=.012){
+ const m=box(x,y,z,w,h,d,c,parent,b)
+ if(c===paperRed){
+  // La misma escala del papel en cada cara, sin una segunda capa de polígonos.
+  const g=m.geometry=m.geometry.clone(),uv=g.attributes.uv
+  for(let k=0;k<6;k++){
+   const count=uv.count/6,sw=k<2?d:w,sh=(k===2||k===3)?d:h
+   for(let j=k*count;j<(k+1)*count;j++){
+    uv.setXY(j,.5+(uv.getX(j)-.5)*sw/2.54,.5+(uv.getY(j)-.5)*sh/2.54)
+   }
+  }
+ }
+ m.receiveShadow=m.castShadow=true;return m
+}
 // Caja hueca con borde interior y tapa independiente
 block(parcel,ruby,0,-.707,0,2.42,.054,1.94)
 for(let s of [-1,1]){
@@ -1213,17 +1716,17 @@ function drape(f,fall=0){
 
 let focusX=0,focusY=0
 function fitBox(){
- unit=Math.min(innerWidth/3.55,innerHeight/5.32)
- let w=innerWidth/unit,h=innerHeight/unit
+ unit=Math.min(screenW/3.55,screenH/5.32)
+ let w=screenW/unit,h=screenH/unit
  lens.left=-w/2;lens.right=w/2;lens.top=h/2;lens.bottom=-h/2;lens.updateProjectionMatrix()
- backdrop.scale.setScalar(Math.max(w,h));drag=null
+ backdrop.scale.setScalar(Math.max(w,h))
  if(!guide.hidden)locate()
 }
 function locate(){
  lid.updateMatrix()
  let v=phase?V(0,.443,1.055).applyMatrix4(lid.matrix):handle.clone()
  v.applyEuler(parcel.rotation)
- focusX=innerWidth*.5+v.x*unit;focusY=innerHeight*.5-v.y*unit
+ focusX=screenW*.5+v.x*unit;focusY=screenH*.5-v.y*unit
  tip.style.left=focusX+'px';tip.style.top=focusY+'px'
  tip.classList.toggle('up',!!phase);tip.hidden=!!drag||!!motion
 }
@@ -1244,8 +1747,8 @@ function blendView(entering){
  if(entering)r.render(scene,cam)
  else r.render(stage,lens)
  ctx.drawImage(canvas,0,0)
- layer.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'
- document.body.append(layer)
+ layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'
+ frameRoot.append(layer)
  const anim=layer.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:entering?'scale(1.12)':'scale(1.03)'}],{duration:510,easing:'ease-in-out',fill:'forwards'})
  anim.onfinish=()=>layer.remove()
 }
@@ -1278,7 +1781,7 @@ function advance(f){
  locate()
 }
 function drawGift(){
- if(arrivalTime)parcel.position.y=-ease(clamp((performance.now()-arrivalTime)/1260))*(innerHeight/unit*.58+2)
+ if(arrivalTime)parcel.position.y=-ease(clamp((performance.now()-arrivalTime)/1260))*(screenH/unit*.58+2)
  if(motion){
  let dt=performance.now()-motion
  if(!phase){
@@ -1287,7 +1790,7 @@ function drawGift(){
  if(f===1){bow.visible=sash.visible=false;resetStep(1)}
  }else{
  let f=clamp(dt/625)
- lift(1+f*f*innerHeight/unit)
+ lift(1+f*f*screenH/unit)
  let a=clamp((dt-170)/485)
  note.position.y=.57*a*a;note.position.z=.26*a*a;note.rotation.x=.29*a*a
  if(a>=1){lid.visible=false;receiveNote()}
@@ -1297,16 +1800,18 @@ function drawGift(){
 }
 canvas.onpointerdown=e=>{
  if(modal.open||guide.hidden||motion||drag||!e.isPrimary)return
- let dx=Math.abs(e.clientX-focusX),dy=Math.abs(e.clientY-focusY)
+ const point=canvasPoint(e)
+ let dx=Math.abs(point.x-focusX),dy=Math.abs(point.y-focusY)
  if(dx>Math.max(40,unit*(phase?1.35:.43))||dy>Math.max(39,unit*(phase?.75:.42))){
  tip.animate([{scale:1},{scale:1.27},{scale:1}],{duration:360});return
  }
  canvas.setPointerCapture(e.pointerId)
- drag={id:e.pointerId,start:progress,y:e.clientY};tip.hidden=true
+ drag={id:e.pointerId,start:progress,y:point.y,lastY:point.y};tip.hidden=true
 }
 canvas.onpointermove=e=>{
  if(e.pointerId!==drag?.id)return
- advance(drag.start+(phase?-1:1)*(e.clientY-drag.y)/(unit*(phase?1.12:.92)))
+ drag.lastY=canvasPoint(e).y
+ advance(drag.start+(phase?-1:1)*(drag.lastY-drag.y)/(unit*(phase?1.12:.92)))
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  if(e.pointerId===drag?.id){drag=null;locate()}
@@ -1321,7 +1826,7 @@ function display(el){
  for(let e of [reader,packet])e.hidden=e!==el
  $('#holdhint').hidden=el!==packet
  if(!modal.open)modal.showModal()
- if(el===packet)packet.focus()
+ if(el===packet)packet.focus({preventScroll:true})
 }
 function turn(n,animate=true){
  if(n<0||n>=pages.length)return; if(animate)effect('hoja',.45,1.03)
@@ -1358,7 +1863,8 @@ function receiveNote(){
  note.updateWorldMatrix(true,false)
  function corner(x,z){
   let q=V(x,.227,z).applyMatrix4(note.matrixWorld)
-  return {x:innerWidth/2+q.x*unit,y:innerHeight/2-q.y*unit}
+  const bounds=canvas.getBoundingClientRect()
+  return {x:bounds.left+bounds.width/2+q.x*unit,y:bounds.top+bounds.height/2-q.y*unit}
  }
  const a=corner(-.975,-.65),b=corner(.975,-.65),c=corner(-.975,.65)
  motion=0;arriving=true;arrivalTime=performance.now()
@@ -1387,7 +1893,7 @@ function extractLetter(){effect('hoja',.51,.91);
   let ms=now-start
   let out=ease(clamp((ms-360)/1170)),finish=ease(clamp((ms-1130)/620))
   let drop=ease(clamp((ms-320)/1350))
-  let offset=drop*(innerHeight-env.top+42)
+  let offset=drop*(canvas.getBoundingClientRect().bottom-env.top+42)
   packet.style.transform='translateY('+offset+'px)'
   let x=startX+(dest.left-startX)*finish,y=startY+(dest.top-startY)*out-Math.sin(out*Math.PI)*Math.min(52,env.height*.22)
   let s=scale+(1-scale)*finish
@@ -1441,7 +1947,7 @@ document.addEventListener('keydown',e=>{
  if(!guide.hidden&&!modal.open){if(e.key==='Escape')leave();else if(!motion&&e.key===(phase?'ArrowUp':'ArrowDown')){e.preventDefault();advance(progress+.1)}}
  else if(modal.open&&!reader.hidden){if(e.key==='ArrowLeft')turn(page-1);if(e.key==='ArrowRight')turn(page+1)}
 })
-showTrack();resize();pos.copy(goal);look.copy(aim)
+showTrack();resize();go(view);tvStatus();pos.copy(goal);look.copy(aim);settle()
 function choose(n){
  if(n==='Radio'){openRadio();return}
  if(n==='Regalo'||n==='Otros'){
@@ -1457,15 +1963,15 @@ canvas.addEventListener('pointermove',e=>{if(pan){
  yaw=T.MathUtils.clamp(pan[2]+dx*.003,-.77,1.02);pitch=T.MathUtils.clamp(pan[3]+dy*.003,-.53,.53)
 }})
 canvas.addEventListener('lostpointercapture',()=>pan=null)
-canvas.onclick=e=>{if(view==='Radio'&&guide.hidden){touchReceiver(e);return}if(!guide.hidden||moved&&view==='Sillón')return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);let obj=ray.intersectObjects(targets.filter(o=>view!=='Sillón'||o.name!=='Sillón'),false)[0];if(obj)choose(obj.object.name)}
+canvas.onclick=e=>{if(modeDVD)return;if(view==='TV'&&guide.hidden){aimRay(e);const key=ray.intersectObjects(tvTargets.slice(1),false)[0];if(key)operateTV(key.object.name);return}if(view==='Radio'&&guide.hidden){touchReceiver(e);return}if(!guide.hidden||moved&&view==='Sillón')return;aimRay(e);let obj=ray.intersectObjects(targets.filter(o=>view!=='Sillón'||o.name!=='Sillón'),false)[0];if(obj)choose(obj.object.name)}
 let clock=new T.Clock(),slowFrames=0,lastAdjust=0
 function render(){
  let dt=Math.min(clock.getDelta(),.22),t=clock.elapsedTime,k=1-Math.exp(-dt*4.3)
  if(guide.hidden && !modal.open && t>2 && dt>.048)slowFrames++;else slowFrames=Math.max(0,slowFrames-1)
  if(slowFrames>=15 && t-lastAdjust>4 && r.getPixelRatio()>1){
-  lastAdjust=t;slowFrames=0;r.setPixelRatio(Math.max(1,r.getPixelRatio()*.82))
+  lastAdjust=t;slowFrames=0;pixelBudget=Math.max(1,r.getPixelRatio()*.82);requestFit()
  }
- updateReceiver(k);pos.lerp(goal,k);look.lerp(aim,k);cam.position.copy(pos);cam.lookAt(look);cam.rotateY(yaw);cam.rotateX(pitch)
+ animateCase(dt);updateReceiver(k);pos.lerp(goal,k);look.lerp(aim,k);cam.position.copy(pos);foyer.visible=cam.position.z<7.28&&view==="Sillón";cam.lookAt(look);cam.rotateY(yaw);cam.rotateX(pitch)
  for(let i=1;i<points.length;i+=3)points[i]=(points[i]+8-dt*(.24+i%7*.043))%8
  snowGeo.attributes.position.needsUpdate=true
  drift(t);car.position.set(t*1.3%16-10,.58,-4.9);walker.position.set(4-t*.47%13,.58+.025*Math.sin(t*9),-4.1)
@@ -1474,7 +1980,7 @@ function render(){
  embers.forEach((o,i)=>{let u=(t*(.45+i*.013)+i*.173)%1;o.position.set(X+.39*Math.sin(i*73)+.05*Math.sin(6*u+i),.33+u*.8,.17);o.scale.set(.009,.022,.009).multiplyScalar(1-u)})
  fire.intensity=2.2+.3*Math.sin(t*7)+.25*Math.cos(t*13)
  lamps.forEach((a,i)=>a.material.opacity=.7+.25*Math.sin(i+t*2))
- if(!document.hidden && (!modal.open || arrivalTime&&performance.now()-arrivalTime<1530)){if(guide.hidden)r.render(scene,cam);else drawGift()}requestAnimationFrame(render)
+ if(!document.hidden && (repaint || !modal.open || arrivalTime&&performance.now()-arrivalTime<1530)){if(guide.hidden)r.render(scene,cam);else drawGift();repaint=false}requestAnimationFrame(render)
 }
 render()
 }
