@@ -25,17 +25,18 @@ Pon los MP3 en musica y escribe, por ejemplo, en canciones
   {"titulo":"Otra canción","archivo":"musica/segunda.mp3"}
 ]
 Deja al menos una canción. Un archivo vacío activa una melodía de muestra.
-La primera pulsación en la radio inicia la música. Cada nueva pulsación cambia de pista.
-El botón superior izquierdo pausa y reanuda.
+En horizontal, toca la radio de la repisa o la nota musical de la esquina superior izquierda. Usa los botones anterior, reproducir o pausar y siguiente.
+El altavoz de la derecha controla los efectos de la chimenea, los pasos y el papel. Empiezan tras el primer gesto. Las melodías de muestra usan Web Audio. Para elegir las canciones de la radio, configura los MP3 en el JSON.
 
 Para probar el proyecto editable, abre una terminal dentro de navidad y ejecuta
 python -m http.server 8000 --bind 127.0.0.1
 Visita http://127.0.0.1:8000
-Para compartirlo sube el contenido de navidad a un alojamiento web estático HTTPS.
+Para compartirlo, extrae Navidad.zip y publica únicamente el contenido de la carpeta navidad del ZIP en un alojamiento web estático HTTPS. Comprueba el texto de la carta antes de compartirlo.
 La demo de doble clic es una copia independiente. Los cambios se ven en el proyecto servido.
 Cualquier persona con acceso al sitio puede leer el JSON, incluso antes de abrir el regalo.
 El inventario se guarda en el navegador de ese dispositivo y depende del nombre.
 Se necesita WebGL. Three.js se distribuye bajo la licencia incluida.
+
 
 
 

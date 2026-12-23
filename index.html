@@ -99,9 +99,64 @@ article:after{position:static;margin-top:auto}
 #packet.open #face{opacity:0}
 #seal{position:absolute;left:50%;top:58.06%;transform:translate(-50%,-50%);width:23%;background:conic-gradient(#ffe498 var(--turn,0turn),transparent 0);color:transparent;box-shadow:none;z-index:6;mask:radial-gradient(circle,transparent 65%,#000 66%);-webkit-mask:radial-gradient(circle,transparent 65%,#000 66%)}
 #packet.open{outline:2px solid #efbf7b;outline-offset:-1px}
+/* Pantalla apaisada, con zona segura para la cámara frontal */
+html,body{width:100%;height:100%;overscroll-behavior:none}
+header,footer{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+#deck{position:fixed;z-index:4;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:linear-gradient(#391e18f7,#1c0e13f7);color:#ffe4ab;width:min(316px,91vw);padding:13px 16px;border:1px solid #c58b4c;border-radius:24px;box-shadow:0 10px 40px #12050975;text-align:center}
+#deck button{width:48px;height:48px;padding:0;border-radius:50%}
+#deck #exitRadio{position:absolute;right:2px;top:0;background:none;border:0;font-size:22px;backdrop-filter:none}
+#deck strong{font-weight:400;font-size:18px;display:block;padding:0 26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#deck small{font-size:10px;margin:3px 0 7px}
+#deck div{margin-top:12px;display:flex;justify-content:center;gap:14px}
+#deck svg{fill:currentColor;stroke:none}
+#deck #play{background:#ffe0a4;color:#42211d}
+#ambience{position:fixed;z-index:3;right:max(20px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 63px);min-height:44px;width:44px;padding:0;font-size:18px}
+#ambience[aria-pressed=false]{opacity:.69}
+body:has(#guide:not([hidden])) #ambience{display:none}
+@media(orientation:landscape){
+ header{padding-block:max(7px,env(safe-area-inset-top)) 6px}
+ #heading{font-size:clamp(18px,4.7dvh,27px)}
+ #sound,#bag,#ambience{min-height:44px;height:44px;width:44px;padding:0}
+ #mini{width:28px;height:auto}
+ #ambience{top:calc(max(7px,env(safe-area-inset-top)) + 50px);right:max(14px,env(safe-area-inset-right))}
+ footer{padding-block:5px max(5px,env(safe-area-inset-bottom));gap:4px}
+ #hint{font-size:14px}
+ nav{gap:10px}
+ nav button{min-height:42px;padding:8px 18px;background:#1d0e17a8}
+ #deck{top:50%;left:auto;right:max(16px,env(safe-area-inset-right));bottom:auto;transform:translateY(-50%);width:min(32vw,260px);padding:9px}
+ #deck div{gap:5px}
+ #deck button{width:44px;height:44px;min-height:44px}
+ #deck strong{font-size:16px}
+ #reader article{min-height:0;max-height:calc(100dvh - 140px);padding:16px 28px;font-size:17px}
+ #reader article h2{margin:7px 0;font-size:22px}
+ #reader article p{margin:8px 0;line-height:1.5}
+ #pages{margin-top:10px}
+ #close{margin:5px auto}
+ dialog{width:min(62vw,610px);max-height:96dvh}
+ #modal.fromGift:not(.landed) #packet{width:min(88%,66dvh)}
+ #guide h2{font-size:clamp(21px,5.7dvh,36px)}
+ #guide aside{bottom:auto;top:87%}
+ #guide p{font-size:clamp(15px,4.3dvh,21px);margin:2px}
+ #guide #leave{right:max(14px,env(safe-area-inset-right));top:max(7px,env(safe-area-inset-top))}
+}
+@media(orientation:landscape) and (max-height:355px){#hint{display:none}#steps{font-size:11px}nav button{min-height:38px}#deck{right:6px}#deck small{display:none}}
+
+
+#deck{position:fixed;inset:0 auto auto 0;width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%);pointer-events:none}
+body:has(#deck:not([hidden])) #hint{font-size:14px}
+body:has(#deck:not([hidden])) footer{gap:3px}
+@media(orientation:landscape){body:has(#deck:not([hidden])) footer{width:auto;left:max(16px,env(safe-area-inset-left));padding:0;bottom:max(14px,env(safe-area-inset-bottom));background:none}
+body:has(#deck:not([hidden])) #hint{display:none}}
 </style>
 <canvas id="room"></canvas>
-<header><button id="sound" aria-label="Música">♫</button><div id="heading"></div><button id="bag" aria-label="Ir al regalo"><canvas id="mini" aria-hidden="true" width="144" height="96"></canvas></button></header>
+<header><button id="sound" aria-label="Abrir radio">♫</button><div id="heading"></div><button id="bag" aria-label="Ir al regalo"><canvas id="mini" aria-hidden="true" width="144" height="96"></canvas></button></header>
+<button id="ambience" aria-label="Sonidos de ambiente" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M15 8Q20 12 15 16M18 4Q26 12 18 20"/></svg></button>
+<section id="deck" aria-label="Radio" hidden>
+<button id="exitRadio" aria-label="Cerrar radio">×</button>
+<small id="number"></small><strong id="trackTitle" aria-live="polite"></strong>
+<div><button id="previous" aria-label="Canción anterior"><svg viewBox="0 0 24 24"><path d="M4 4H7V20H4Z M20 4L8 12L20 20Z"/></svg></button>
+<button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path/></svg></button>
+<button id="next" aria-label="Canción siguiente"><svg viewBox="0 0 24 24"><path d="M17 4H20V20H17Z M4 4L16 12L4 20Z"/></svg></button></div></section>
 <footer><div id="hint">Encendiendo la chimenea…</div><nav></nav></footer>
 <section id="guide" hidden>
 <button id="leave" aria-label="Volver a la sala">×</button>
