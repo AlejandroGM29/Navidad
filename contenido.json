@@ -4,13 +4,22 @@
   "saludo": "Hola",
   "firma": "Alejandro",
   "canciones": [
+    
     {
-      "titulo": "Copos de luz",
-      "archivo": ""
+      "titulo": "Last Christmas",
+      "archivo": "musica/Last Christmas.mp3"
     },
     {
-      "titulo": "A medianoche",
-      "archivo": ""
+      "titulo": "All I Want For Christmas Is You",
+      "archivo": "musica/All I Want For Christmas Is You.mp3"
+    },
+    {
+      "titulo": "Miss You Most",
+      "archivo": "musica/Miss You Most.mp3"
+    },
+    {
+      "titulo": "Santa Claus Llego A La Ciudad",
+      "archivo": "musica/Santa Claus Llego A La Ciudad.mp3"
     }
   ],
   "paginas": [
