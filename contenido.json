@@ -1,10 +1,9 @@
 {
   "titulo": "Una noche de diciembre",
-  "nombre": "Para ti",
-  "saludo": "Hola",
+  "nombre": "Para Monse",
+  "saludo": "Hola niña",
   "firma": "Alejandro",
   "canciones": [
-    
     {
       "titulo": "Last Christmas",
       "archivo": "musica/Last Christmas.mp3"
@@ -24,7 +23,37 @@
   ],
   "paginas": [
     [
-      "Puto el que lo lea."
+      "Estuve pensando por qué quería hacerte un regalito navideño.",
+      "No soy bueno con las manualidades, pero esto es un poquito más de mi ámbito, jaja."
+    ],
+    [
+      "No nos conocemos mucho y sé que esto puede verse bastante intenso, pero ¿a quién engaño? Sí soy, jajaja."
+    ],
+    [
+      "Realmente es eso, no nos conocemos. No sé si tú eres lo que busco ni si yo soy lo que tú buscas, pero realmente eres alguien a quien quisiera tener la oportunidad de conocer."
+    ],
+    [
+      "Tengo la sensación de que eres una buena persona y realmente se me haces demasiado hermosa, pero no es solamente eso con lo que me quiero quedar."
+    ],
+    [
+      "Quiero saber de ti y aprender sobre ti, quiero conocerte y entenderte.",
+      "Saber cuáles son tus temas favoritos y escucharte hablar sobre ellos, conocer tus comidas y vinos favoritos."
+    ],
+    [
+      "De verdad quiero acompañarte, conocerte, saber de ti y tratar de ser el amor bonito que te mereces, niña."
+    ],
+    [
+      "Pero entiendo si tú no quieres o si hay algo en mí que te hace sentir que no soy la persona indicada, que tal vez soy demasiado intenso o loco."
+    ],
+    [
+      "Cualquier cosa que decidas, realmente lo entenderé y respetaré tu decisión."
+    ],
+    [
+      "Pero, en caso de que quieras, sigue en pie la invitación para vernos, ya sea el 8 de enero o, si prefieres, este 26 de diciembre. Cuando a ti se te acomode mejor."
+    ],
+    [
+      "Y, aun con todo esto, lo que más quería era desearte una muy feliz Navidad.",
+      "Que disfrutes mucho esta festividad tan bonita, niña. ❤️"
     ]
   ],
   "dvds": [
