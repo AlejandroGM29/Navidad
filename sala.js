@@ -1239,6 +1239,7 @@ function insertDVD(item){
 
  if(!movie){
   movie=document.createElement('video')
+movie.crossOrigin='anonymous'
   movie.playsInline=true;movie.setAttribute('playsinline','');movie.preload='none'
    movie.playsInline=true;
   movie.onloadedmetadata=()=>screenUniforms.ratio.value=movie.videoWidth/movie.videoHeight
