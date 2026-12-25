@@ -1240,6 +1240,7 @@ function insertDVD(item){
  if(!movie){
   movie=document.createElement('video')
   movie.playsInline=true;movie.setAttribute('playsinline','');movie.preload='none'
+   movie.playsInline=true;
   movie.onloadedmetadata=()=>screenUniforms.ratio.value=movie.videoWidth/movie.videoHeight
   movie.onplaying=()=>{
    if(!tvPower||!disc||document.hidden){movie.pause();return}

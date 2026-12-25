@@ -56,13 +56,73 @@
       "Que disfrutes mucho esta festividad tan bonita, niña. ❤️"
     ]
   ],
-  "dvds": [
-    {
-      "titulo": "Lo que soy",
-      "caratula": "",
-      "video": "video/test-480p.mp4"
-    }
-  ],
+    "dvds": [
+  {
+    "titulo": "01 - Rintaro y Kaoruko",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/1.mp4"
+  },
+  {
+    "titulo": "02 - Chidori y Kikyo",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/2.mp4"
+  },
+  {
+    "titulo": "03 - Una buena persona",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/3.mp4"
+  },
+  {
+    "titulo": "04 - Afecto sincero",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/4.mp4"
+  },
+  {
+    "titulo": "05 - Presagio de un nuevo comienzo",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/5.mp4"
+  },
+  {
+    "titulo": "06 - Me odio / ¡Te quiero!",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/6.mp4"
+  },
+  {
+    "titulo": "07 - El mejor chico del mundo",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/7.mp4"
+  },
+  {
+    "titulo": "08 - La verdad de lo que siento",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/8.mp4"
+  },
+  {
+    "titulo": "09 - Pelo rubio y pendientes",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/9.mp4"
+  },
+  {
+    "titulo": "10 - Tormenta de verano",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/10.mp4"
+  },
+  {
+    "titulo": "11 - Un bocado de ternura",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/11.mp4"
+  },
+  {
+    "titulo": "12 - Desconcierto en la playa",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/12.mp4"
+  },
+  {
+    "titulo": "13 - Kaoruko y Rintaro",
+    "caratula": "",
+    "video": "https://pub-3f044f0ab9e94332898dfd52244c97a5.r2.dev/13.mp4"
+  }
+],
   "mesa": {
     "flores": "",
     "vino": "",
